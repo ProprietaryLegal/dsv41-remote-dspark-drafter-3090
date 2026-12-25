@@ -1,5 +1,7 @@
 # DeepSeek-V4.1-Flash remote DSpark drafter: DGX Spark GB10 to x86 RTX 3090 over RDMA
 
+> **Retired.** This is a part of a build that is no longer run, kept as a record of the method; for two DGX Sparks use [DGX 2X AmPLIfy](https://github.com/ProprietaryLegal/DGX-2X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2).
+
 Move DSpark drafting from two DGX Spark nodes to an x86 RTX 3090 worker, preserving target-side verification. Capacity mode removes the local drafter and makes room for a larger target KV pool; the production configuration now also uses async rounds.
 
 **Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-remote-dspark-drafter-3090) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e)
