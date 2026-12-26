@@ -2,7 +2,7 @@
 
 > **Retired.** This is a part of a build that is no longer run, kept as a record of the method; for two DGX Sparks use [DGX 2X AmPLIfy](https://github.com/ProprietaryLegal/DGX-2X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2).
 
-Move DSpark drafting from two DGX Spark nodes to an x86 RTX 3090 worker, preserving target-side verification. Capacity mode removes the local drafter and makes room for a larger target KV pool; the production configuration now also uses async rounds.
+Move DSpark drafting from two DGX Spark nodes to an x86 RTX 3090 worker, preserving target-side verification. Capacity mode removes the local drafter and makes room for a larger target KV pool; the deployed worker later used asynchronous rounds.
 
 **Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-remote-dspark-drafter-3090) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e)
 
@@ -12,16 +12,12 @@ Move DSpark drafting from two DGX Spark nodes to an x86 RTX 3090 worker, preserv
 
 <!-- pli:blurb:end -->
 
-<!-- pli:update:2026-10-27:start -->
-
-**Update 2026-10-27:** the full DSV41 source is now public — [dsv41-offload](https://github.com/ProprietaryLegal/dsv41-offload) (every component; `production`, `main` and per-experiment `lane/*` branches), with focused repos for the [measurement harness](https://github.com/ProprietaryLegal/dsv41-window-harness) and [sampled drafting](https://github.com/ProprietaryLegal/dsv41-sampled-drafting). Status and lessons: [2026-10-27 post](https://github.com/ProprietaryLegal/pli-labs/blob/main/research/dgx-spark-offload/2026-10-27-status-and-code.md).
-
-<!-- pli:update:2026-10-27:end -->
-
+The [October 27 source archive](https://github.com/ProprietaryLegal/dsv41-offload) includes the production snapshot and experiment branches.
+See the [measurement harness](https://github.com/ProprietaryLegal/dsv41-window-harness), [sampled drafting](https://github.com/ProprietaryLegal/dsv41-sampled-drafting) and [October 27 project report](https://github.com/ProprietaryLegal/pli-labs/blob/main/research/dgx-spark-offload/2026-10-27-status-and-code.md).
 
 ## Status
 
-2026-10-23 — production: one-card RTX 3090 worker, capacity mode, remote Engram, expanded KV and async process-proxy rounds; TP2 promotion is pending.
+On October 23, 2026 the one-card worker entered service with remote Engram and an expanded KV pool. Later that day the async proxy went live and the worker moved to two RTX 3090s over NVLink.
 
 The capacity and failure gates passed on the tested image and checkpoint. Historical synchronous measurements below establish the memory trade; they are not a new benchmark of the async production switch. The async sibling contains the post-switch checks.
 
@@ -55,7 +51,7 @@ This package moves the drafter to an RTX 3090 on the x86 host:
   - `resilience` falls back to the local drafter.
   - `capacity` removes the drafter from the Sparks entirely: no draft weights, Markov cache, draft graphs or draft KV layers.
 
-**The memory win comes from `capacity`.** The deployment spends the freed unified memory on the target KV pool; the measured allocation is below.
+**The memory win comes from `capacity`.** The deployment spent the freed unified memory on the target KV pool; the measured allocation is below.
 
 The receipt checks content hashes and loader destination coverage. It is a trust anchor, not a cryptographic signature or authentication protocol. A fatal CUDA backend exits so the service manager can restart the worker. All ranks consume the same validated proposal and fallback decision.
 
@@ -117,7 +113,7 @@ The same hardware and synchronous A/C configurations were measured across 2026-1
 | 32K mixed aggregate tok/s | 60.48 | 59.40 | Two mixed groups: a 32K request arriving during two 8K decodes. |
 | 150K mixed aggregate tok/s | 25.49 | 25.19 | Two mixed groups: a 150K request arriving during two 8K decodes. |
 
-Synchronous C frees about 3–5 GiB per Spark but adds about 7–9 % per decode round at one stream; the concurrency cost is ≤ 2 %. Its round-trip p50 was 3.76 ms, including 3.44 ms in the worker, with 0 failed rounds and 0 fallbacks in that suite. The later async production configuration addresses part of that round cost.
+Synchronous C frees about 3–5 GiB per Spark but adds about 7–9 % per decode round at one stream; the concurrency cost is ≤ 2 %. Its round-trip p50 was 3.76 ms, including 3.44 ms in the worker, with 0 failed rounds and 0 fallbacks in that suite. The later async production configuration addressed part of that round cost.
 
 ### Combined offloads and expanded KV: D-kv6
 
@@ -148,7 +144,7 @@ The historical synchronous comparison used the same model and hardware across 20
 | 32K mixed / 150K mixed aggregate tok/s | 60.48 / 25.49 | — | 59.34 / 25.81 | −1.9 / +1.3 % |
 | **4 × 300K concurrent (cap4)** | does not fit (989,460 tokens) | does not fit | **all 4 completed**: TTFT 620–640 s (1.2 M tokens prefilled), 16.9–23.4 tok/s per stream, step p50 ~110 ms | capacity |
 
-Each mixed group is a long request arriving while two 8K requests decode. The first-token and full-task gains include remote Engram. D-kv6 pays the synchronous drafter cost at one stream, stays near level under concurrency, and completes the long concurrent group that does not fit the baseline KV pool. The later async switch retains this allocation.
+Each mixed group is a long request arriving while two 8K requests decode. The first-token and full-task gains include remote Engram. D-kv6 pays the synchronous drafter cost at one stream, stays near level under concurrency, and completes the long concurrent group that does not fit the baseline KV pool. The later async switch retained this allocation.
 
 ### Exactness and prefix reuse
 
@@ -185,7 +181,7 @@ Across 2026-10-22–2026-10-23, synchronous D-kv6 used the same two GB10 nodes a
 
 These were achieved bulk loads, not nominal interface speed. Near-saturating traffic costs about 2 % of prefill; ordinary offload traffic is far below the lower test load. No interface change was justified by this test.
 
-### Current one-card async behavior
+### One-card async checks on October 23
 
 On 2026-10-23, both DGX Spark GB10 nodes used capacity mode, remote Engram and expanded KV with the x86 one-card RTX 3090 worker and the process proxy. The matched comparison and post-switch checks are distinct.
 
@@ -243,9 +239,9 @@ To disable only async, unset `VLLM_DSPARK_REMOTE_ASYNC` and restart with the rem
 
 ## Limits and known issues
 
-The systemd units and staging helpers assume the original deployment layout and pinned binaries. Configure their paths and pins for your installation; `stage_overlay.sh` requires changes for this standalone layout. [INTEGRATION.md](code/dspark/INTEGRATION.md) contains historical thread-proxy advice; use the async sibling for current process-proxy settings.
+The systemd units and staging helpers assume the original deployment layout and pinned binaries. Configure their paths and pins for your installation; `stage_overlay.sh` requires changes for this standalone layout. [INTEGRATION.md](code/dspark/INTEGRATION.md) contains historical thread-proxy advice; use the async sibling for the tested process-proxy settings.
 
-One worker serves one engine session; only rank 0 connects and rank 1 receives the broadcast. The tested worker supports up to 4 concurrent requests. Draft proposals are greedy; unsupported draft sampling and parallelism modes are refused at startup. Target sampling is still controlled by the engine.
+One worker serves one engine session; only rank 0 connects and rank 1 receives the broadcast. The tested worker supports up to 4 concurrent requests. In this snapshot, draft proposals are greedy; unsupported draft sampling and parallelism modes are refused at startup. Target sampling is still controlled by the engine.
 
 The hash receipt does not secure a mutable model directory against a concurrent hostile writer; keep model files and receipts immutable during loading. The worker checks identities and refuses bad frames and replies, but the transport is intended for a trusted direct-link deployment. Capture tooling is optional diagnostic instrumentation: do not leave it enabled for timing or expose its outputs. Saved capture data and model weights are absent from this release.
 
