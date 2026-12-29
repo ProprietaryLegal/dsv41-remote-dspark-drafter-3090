@@ -1,5 +1,7 @@
 # Remote DSpark drafter — Spark-side integration checklist (lane O3 → coordinator)
 
+> These are the original integration steps. For this package, use the [standalone instructions](../../README.md) first. The `offload/` checkout, launch scripts and full deployment files belong to the [October source archive](https://github.com/ProprietaryLegal/dsv41-offload).
+
 Everything below is for the coordinator (session user-63). Lanes never restart the serve. Every step runs inside
 an open window (`offload/launch/window.sh open …`), through `offload/launch/start_exp.sh <config>` on :8001. To roll
 back, run `./start.sh`, or start any config without the overlays.

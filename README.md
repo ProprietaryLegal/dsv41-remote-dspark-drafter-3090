@@ -1,10 +1,12 @@
 # DeepSeek-V4.1-Flash remote DSpark drafter: DGX Spark GB10 to x86 RTX 3090 over RDMA
 
-> **Retired.** This is a part of a build that is no longer run, kept as a record of the method; for two DGX Sparks use [DGX 2X AmPLIfy](https://github.com/ProprietaryLegal/DGX-2X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2).
+> **Retired.** PLI Labs retired DGX sPLIce for DeepSeek-V4.1-Flash-1017 on November 5, 2026. For DeepSeek-V4.1-Flash-1214 on two DGX Sparks, see [DGX Megaspeed Honeypot](https://github.com/ProprietaryLegal/DGX-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2) ([weights](https://huggingface.co/ProprietaryLegal/DGX-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2)).
 
 Move DSpark drafting from two DGX Spark nodes to an x86 RTX 3090 worker, preserving target-side verification. Capacity mode removes the local drafter and makes room for a larger target KV pool; the deployed worker later used asynchronous rounds.
 
-**Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-remote-dspark-drafter-3090) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e)
+**Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/dsv41-remote-dspark-drafter-3090) · **DGX sPLIce:** [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · **Collection:** [All entries](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-two-dgx-sparks)
+
+The original one-card worker needs the matching model files and Spark client. The [two-card worker](https://github.com/ProprietaryLegal/dsv41-dspark-drafter-tp2-nvlink) took over on October 23, 2026.
 
 <!-- pli:blurb:start -->
 
@@ -198,7 +200,7 @@ DeepSeek provides the model and DSpark drafter design. HeNryous and sudoingX pro
 
 ## Deploy
 
-Prepare the receipt-verified model directory outside the repository. Build the architecture-matched ofl transport using [its Makefile](code/transport/Makefile), install its Python binding alongside the library, and set the worker's `DIRECT_LINK_IPS` allowlist to your direct-link addresses. The allowlist is explicit; supplying a new address on the command line does not bypass it.
+Prepare the receipt-verified model directory outside the repository. See [the worker environment](code/dspark/worker/ENV.md) and [transfer requirements](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload/blob/main/docs/install.md). Build the architecture-matched ofl transport using [its Makefile](code/transport/Makefile), install its Python binding alongside the library, and set the worker's `DIRECT_LINK_IPS` allowlist to your direct-link addresses. The allowlist is explicit; supplying a new address on the command line does not bypass it.
 
 For a local worker launch, from the repository root with your own endpoint supplied through `WORKER_BIND`, use an immutable deployment copy and a supervised service:
 
@@ -208,6 +210,7 @@ export CUDA_VISIBLE_DEVICES=GPU-DRAFTER0-UUID
 export DSPARK_WORKER_GPU_UUID=GPU-DRAFTER0-UUID
 export OFL_PY_DIR=/data/ofl
 export OFL_LIB=/data/ofl/libofl.so
+mkdir -p /data/run
 python -m worker.server --tp 1 --root /data/dspark \
   --ofl "$WORKER_BIND" --max-model-len 327680 \
   --status-file /data/run/dspark-worker.status.json
@@ -292,8 +295,8 @@ Our code is Apache-2.0. The copied `vllm_exl3_moe` plugin wrappers are Apache-2.
 - dsv41-spark-offload-findings: [GitHub](https://github.com/ProprietaryLegal/dsv41-spark-offload-findings) · [Hugging Face](https://huggingface.co/ProprietaryLegal/dsv41-spark-offload-findings).
 - DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload: [GitHub](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload) · [Hugging Face](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload).
 - dsv41-exact-acceptance-ceiling: [GitHub](https://github.com/ProprietaryLegal/dsv41-exact-acceptance-ceiling) · [Hugging Face](https://huggingface.co/ProprietaryLegal/dsv41-exact-acceptance-ceiling).
-- Image forks: [HeNryous lineage](https://github.com/ProprietaryLegal/deepseek-v41-1017-dgx-spark) · [sudoingX lineage](https://github.com/ProprietaryLegal/dgx-spark-deepseek-v41).
-- [Research hub](https://github.com/ProprietaryLegal/pli-labs/tree/main/research/dgx-spark-offload) · [Hugging Face collection](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e).
+- Image forks: [HeNryous lineage](https://github.com/ProprietaryLegal/deepseek-v41-1017-dgx-spark/tree/pli/dgx-spark-offload) · [sudoingX lineage](https://github.com/ProprietaryLegal/dgx-spark-deepseek-v41).
+- [Research hub](https://github.com/ProprietaryLegal/pli-labs/tree/main/research/dgx-spark-offload) · [Hugging Face collection](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-two-dgx-sparks).
 
 <!-- pli:footer:start -->
 
